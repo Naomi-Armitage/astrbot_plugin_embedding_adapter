@@ -1,68 +1,73 @@
 {
-     "whichgroup": {
-        "type": "string",
-        "description": "选择调用embedding的模型",
-        "hint":"也可以空着，用命令/em select 选择"
-      },
-    "openai":{
-      "type": "object",
-      "description": "Openai",
-      "items": {
-        "api_url": {
+  "whichgroup": {
+    "type": "string",
+    "description": "选择调用embedding的模型",
+    "hint": "也可以空着，用命令 /em select 选择；为空时会自动选择第一个可用模型组"
+  },
+  "whichproviderindex": {
+    "type": "string",
+    "description": "当前模型组默认服务商索引",
+    "hint": "通常无需手动填写，会在 /em select 时自动保存"
+  },
+  "openai": {
+    "type": "object",
+    "description": "Openai",
+    "items": {
+      "api_url": {
         "type": "string",
         "description": "Openai服务地址",
         "hint": "可以填写多个url，使用英文逗号分隔",
         "default": "https://api.openai.com/v1"
-        },
-        "api_key": {
-          "type": "string",
-          "description": "api_key",
-          "hint": "可以填写多个key，与url对应，使用英文逗号分隔"
-        },
-        "embed_model": {
-          "type": "string",
-          "description": "Embedding模型名称",
-          "hint": "可以填写多个model，与url对应，使用英文逗号分隔"
-        },
-        "batch_size": {
-          "type": "string",
-          "description": "模型最大批量操作数",
-          "hint": "可以填写多个batch_size，与url对应，使用英文逗号分隔"
-        }
+      },
+      "api_key": {
+        "type": "string",
+        "description": "api_key",
+        "hint": "可以填写多个key，与url对应，使用英文逗号分隔"
+      },
+      "embed_model": {
+        "type": "string",
+        "description": "Embedding模型名称",
+        "hint": "可以填写多个model，与url对应，使用英文逗号分隔"
+      },
+      "batch_size": {
+        "type": "string",
+        "description": "模型最大批量操作数",
+        "hint": "可以填写多个batch_size，与url对应，使用英文逗号分隔"
       }
-    },
-    "gemini":{
-      "type": "object",
-      "description": "Gemini",
-      "items": {
-        "api_key": {
-          "type": "string",
-          "description": "api_key"
-        },
-        "embed_model": {
-          "type": "string",
-          "description": "Embedding模型名称"
-        },
-        "batch_size": {
-          "type": "string",
-          "description": "模型最大批量操作数",
-          "hint": "可以填写多个batch_size，与url对应，使用英文逗号分隔"
-        }
+    }
+  },
+  "gemini": {
+    "type": "object",
+    "description": "Gemini",
+    "items": {
+      "api_key": {
+        "type": "string",
+        "description": "api_key"
+      },
+      "embed_model": {
+        "type": "string",
+        "description": "Embedding模型名称"
+      },
+      "batch_size": {
+        "type": "string",
+        "description": "模型最大批量操作数",
+        "hint": "Gemini 当前仅支持单个 batch_size；填写逗号分隔值时只会取第一个"
       }
-    },
-    "ollama":{
-      "type": "object",
-      "description": "Ollama",
-      "items": {
-        "api_url": {
+    }
+  },
+  "ollama": {
+    "type": "object",
+    "description": "Ollama",
+    "items": {
+      "api_url": {
         "type": "string",
         "description": "Ollama服务地址",
         "default": "http://localhost:11434"
-        },
-        "embed_model": {
-          "type": "string",
-          "description": "Embedding模型名称"
-        }
+      },
+      "embed_model": {
+        "type": "string",
+        "description": "Embedding模型名称"
       }
     }
+  }
 }
