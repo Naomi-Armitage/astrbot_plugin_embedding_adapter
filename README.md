@@ -1,6 +1,6 @@
 # EmbeddingAdapter 用于适配各种模型提供商
 
-[![License](https://img.shields.io/badge/License-AGPL%20v3-orange.svg)](https://opensource.org/licenses/AGPL-3.0) [![AstrBot](https://img.shields.io/badge/AstrBot-3.5%2B-blue.svg)](https://github.com/Soulter/AstrBot) ![Version](https://img.shields.io/badge/Version-1.0-success) [![GitHub](https://img.shields.io/badge/author-AnYan-blue)](https://github.com/TheAnyan)
+[![License](https://img.shields.io/badge/License-AGPL%20v3-orange.svg)](https://opensource.org/licenses/AGPL-3.0) [![AstrBot](https://img.shields.io/badge/AstrBot-3.5%2B-blue.svg)](https://github.com/Soulter/AstrBot) ![Version](https://img.shields.io/badge/Version-1.1.0-success) [![GitHub](https://img.shields.io/badge/author-AnYan-blue)](https://github.com/TheAnyan)
 
 [![Moe Counter](https://count.getloli.com/@embeddingAdapter?name=cembeddingAdapter&theme=nixietube-1&padding=7&offset=0&align=top&scale=1&pixelated=1&darkmode=auto)](https://github.com/TheAnyan/astrbot_plugin_embedding_adapter)
 
@@ -135,6 +135,8 @@ is_ok = await embedding_adapter.is_available_async()
 | `/em select <provider_name>` | 选择服务提供商(管理员权限)       | `/em select openai` |
 
 ## 版本更新
+
+详细更新记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ### v1.1.0
 - 支持以模型分类多个API，允许为同一模型配置多个服务商。
