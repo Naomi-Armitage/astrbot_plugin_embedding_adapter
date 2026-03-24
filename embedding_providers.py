@@ -7,6 +7,7 @@ import asyncio
 import importlib
 import json
 from typing import List, Optional
+from urllib.parse import urlsplit, urlunsplit
 
 import httpx
 import requests
@@ -74,7 +75,7 @@ class Provider:
         all_embeddings = []
         try:
             for i in range(0, len(texts), self.batch_size):
-                batch = texts[i:i + self.batch_size]
+                batch = texts[i : i + self.batch_size]
                 response = self._get_embeddings(batch)
                 if response is None:
                     raise RuntimeError("provider返回空结果")
@@ -116,7 +117,9 @@ class Provider:
         try:
             return await self._get_embedding_async(text)
         except httpx.HTTPStatusError as e:
-            logger.error(f"[{self.get_provider_name()}] API错误: {e.response.status_code} - {e.response.text}")
+            logger.error(
+                f"[{self.get_provider_name()}] API错误: {e.response.status_code} - {e.response.text}"
+            )
         except httpx.RequestError as e:
             logger.error(f"[{self.get_provider_name()}] 网络请求失败: {str(e)}")
         except requests.exceptions.Timeout:
@@ -137,14 +140,16 @@ class Provider:
         all_embeddings = []
         try:
             for i in range(0, len(texts), self.batch_size):
-                batch = texts[i:i + self.batch_size]
+                batch = texts[i : i + self.batch_size]
                 response = await self._get_embeddings_async(batch)
                 if response is None:
                     raise RuntimeError("provider返回空结果")
                 all_embeddings.extend(response)
             return all_embeddings
         except httpx.HTTPStatusError as e:
-            logger.error(f"[{self.get_provider_name()}] API错误: {e.response.status_code} - {e.response.text}")
+            logger.error(
+                f"[{self.get_provider_name()}] API错误: {e.response.status_code} - {e.response.text}"
+            )
         except httpx.RequestError as e:
             logger.error(f"[{self.get_provider_name()}] 网络请求失败: {str(e)}")
         except requests.exceptions.Timeout:
@@ -183,7 +188,7 @@ class Provider:
 class OpenaiProvider(Provider):
     def __init__(self, name: str, config: dict) -> None:
         super().__init__(name, config)
-        self.url = config["api_url"]
+        self.url = self._normalize_api_base(config["api_url"])
         self.api_key = self.config["api_key"]
         openai = importlib.import_module("openai")
         self.client = openai.OpenAI(api_key=self.api_key, base_url=self.url)
@@ -191,11 +196,47 @@ class OpenaiProvider(Provider):
 
     def _get_embeddings(self, texts: List[str]) -> Optional[List[list]]:
         response = self.client.embeddings.create(input=texts, model=self.model)
-        return [item.embedding for item in response.data]
+        data = self._extract_embedding_data(response)
+        return [item.embedding for item in data]
 
     async def _get_embeddings_async(self, texts: List[str]) -> Optional[List[list]]:
-        response = await self.async_client.embeddings.create(input=texts, model=self.model)
-        return [item.embedding for item in response.data]
+        response = await self.async_client.embeddings.create(
+            input=texts, model=self.model
+        )
+        data = self._extract_embedding_data(response)
+        return [item.embedding for item in data]
+
+    @staticmethod
+    def _normalize_api_base(api_base: str | None) -> str:
+        normalized = str(api_base or "").strip()
+        if not normalized:
+            return "https://api.openai.com/v1"
+
+        parts = urlsplit(normalized)
+        path = parts.path.rstrip("/")
+        if not path:
+            path = "/v1"
+        return urlunsplit(parts._replace(path=path))
+
+    def _extract_embedding_data(self, response) -> list:
+        if isinstance(response, str):
+            snippet = " ".join(response.strip().split())[:160]
+            raise RuntimeError(
+                "Embedding endpoint returned plain text/HTML instead of JSON. "
+                "Please check whether api_url should end with /v1. "
+                f"Response snippet: {snippet!r}"
+            )
+
+        data = getattr(response, "data", None)
+        if not isinstance(data, list):
+            raise RuntimeError(
+                "Embedding endpoint returned an unexpected response shape. "
+                "Please check whether api_url points to the OpenAI-compatible "
+                "embeddings endpoint."
+            )
+        if not data:
+            raise RuntimeError("Embedding endpoint returned an empty data list.")
+        return data
 
 
 class OllamaProvider(Provider):
@@ -237,7 +278,9 @@ class OllamaProvider(Provider):
 
     async def _get_embeddings_async(self, texts: List[str]) -> Optional[List[list]]:
         async with httpx.AsyncClient(timeout=30) as client:
-            response = await client.post(f"{self.url}/api/embed", json={"model": self.model, "input": texts})
+            response = await client.post(
+                f"{self.url}/api/embed", json={"model": self.model, "input": texts}
+            )
             if response.status_code == 404:
                 results = []
                 for text in texts:
@@ -272,5 +315,7 @@ class GeminiProvider(Provider):
         return [embedding.values for embedding in response.embeddings]
 
     async def _get_embeddings_async(self, texts: List[str]) -> Optional[List[list]]:
-        response = await self.client.aio.models.embed_content(model=self.model, contents=texts)
+        response = await self.client.aio.models.embed_content(
+            model=self.model, contents=texts
+        )
         return [embedding.values for embedding in response.embeddings]

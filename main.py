@@ -14,7 +14,7 @@ from .provider_mapping import get_provider, PROVIDER_CLASS_MAP, has_meaningful_c
 from .model_group import ModelGroupProvider
 
 
-@register("astrbot_plugin_embedding_adapter", "AnYan", "提供对各种服务商的embedding模型支持", "1.2.4")
+@register("astrbot_plugin_embedding_adapter", "AnYan", "提供对各种服务商的embedding模型支持", "1.2.5")
 class EmbeddingAdapter(Star):
     def __init__(self, context: Context, config: dict):
         super().__init__(context)
